@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FoodieExpress – Form Validation</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .form-box {
+      background:var(--white);border-radius:20px;padding:2.5rem;
+      box-shadow:0 8px 32px rgba(0,0,0,.08);
+      max-width:540px;margin:0 auto;
+    }
+    .input-group { margin-bottom:1.2rem; }
+    .input-group label { display:block;margin-bottom:.4rem; }
+    .input-group .form-control { width:100%; }
+    .err { color:var(--red);font-size:.8rem;margin-top:.35rem;display:none; }
+    .form-control.invalid { border-color:var(--red); }
+    .form-control.valid   { border-color:#2ecc71; }
+
+    .strength-bar-wrap { height:6px;background:#e8e8e8;border-radius:3px;margin-top:.4rem; }
+    .strength-bar      { height:100%;border-radius:3px;transition:width .3s,background .3s;width:0; }
+    .strength-label    { font-size:.78rem;margin-top:.25rem;font-weight:600; }
+  </style>
+</head>
+<body>
+
+<div id="navbar-placeholder"></div>
+
+<div class="container section">
+  <span class="section-label">✅ Validation</span>
+  <h2 style="text-align:center;margin-bottom:.4rem;">Form Validation Demo</h2>
+  <p style="text-align:center;margin-bottom:2.5rem;">Real-time validation with formatted output.</p>
+
+  <div class="form-box fade-up">
+    <form onsubmit="return validateForm(event)">
+
+      <div class="input-group">
+        <label>Full Name</label>
+        <input type="text" id="name" class="form-control" placeholder="Min. 3 characters" oninput="liveValidateName()">
+        <div class="err" id="nameErr">Name must be at least 3 characters.</div>
+      </div>
+
+      <div class="input-group">
+        <label>Email Address</label>
+        <input type="email" id="email" class="form-control" placeholder="you@example.com" oninput="liveValidateEmail()">
+        <div class="err" id="emailErr">Enter a valid email address.</div>
+      </div>
+
+      <div class="input-group">
+        <label>Age</label>
+        <input type="text" id="age" class="form-control" placeholder="Must be 18+" oninput="liveValidateAge()">
+        <div class="err" id="ageErr">Age must be a number (18 or above).</div>
+      </div>
+
+      <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="password" class="form-control" placeholder="Create a strong password" oninput="checkStrength()">
+        <div class="strength-bar-wrap"><div class="strength-bar" id="strengthBar"></div></div>
+        <div class="strength-label" id="strengthLabel" style="color:var(--mid);">Start typing…</div>
+        <div class="err" id="passErr">Password must be at least 6 characters.</div>
+      </div>
+
+      <button type="submit" class="btn-primary-red" style="width:100%;margin-top:.5rem;">Submit →</button>
+    </form>
+
+    <div id="output" style="margin-top:1.5rem;"></div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 FoodieExpress &nbsp;|&nbsp; FSDL Practical 5 – Form Validation</p>
+</footer>
+
+<script src="js/shared-nav.js"></script>
+<script>
+  function setField(id, errId, valid) {
+    const el = document.getElementById(id);
+    const err = document.getElementById(errId);
+    el.classList.toggle('invalid', !valid);
+    el.classList.toggle('valid',   valid);
+    if (err) err.style.display = valid ? 'none' : 'block';
+    return valid;
+  }
+
+  function liveValidateName() {
+    const v = document.getElementById('name').value.trim();
+    setField('name', 'nameErr', v.length >= 3);
+  }
+  function liveValidateEmail() {
+    const v = document.getElementById('email').value.trim();
+    setField('email', 'emailErr', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+  }
+  function liveValidateAge() {
+    const v = document.getElementById('age').value.trim();
+    const ok = /^\d+$/.test(v) && parseInt(v) >= 18;
+    setField('age', 'ageErr', ok);
+  }
+
+  function checkStrength() {
+    const pass = document.getElementById('password').value;
+    const bar  = document.getElementById('strengthBar');
+    const lbl  = document.getElementById('strengthLabel');
+
+    let score = 0;
+    if (pass.length >= 6)  score++;
+    if (pass.length >= 10) score++;
+    if (/[A-Z]/.test(pass)) score++;
+    if (/\d/.test(pass))    score++;
+    if (/[^A-Za-z0-9]/.test(pass)) score++;
+
+    const levels = [
+      {w:'0%', c:'transparent', t:''},
+      {w:'25%', c:'#e74c3c',   t:'Weak'},
+      {w:'50%', c:var_='#f39c12', t:'Fair'},
+      {w:'75%', c:'#3498db',   t:'Good'},
+      {w:'100%',c:'#2ecc71',   t:'Strong'},
+    ];
+    const lv = levels[Math.min(score, 4)];
+    bar.style.width = lv.w; bar.style.background = lv.c;
+    lbl.textContent = lv.t; lbl.style.color = lv.c;
+  }
+
+  function validateForm(e) {
+    e.preventDefault();
+    const name  = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const ageV  = document.getElementById('age').value.trim();
+    const pass  = document.getElementById('password').value;
+
+    const v1 = setField('name',     'nameErr',  name.length >= 3);
+    const v2 = setField('email',    'emailErr', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+    const v3 = setField('age',      'ageErr',   /^\d+$/.test(ageV) && parseInt(ageV) >= 18);
+    const v4 = setField('password', 'passErr',  pass.length >= 6);
+
+    if (v1 && v2 && v3 && v4) {
+      document.getElementById('output').innerHTML =
+        `<div class="alert-success-custom">
+          ✅ Form submitted successfully!<br>
+          <strong>Name:</strong> ${name.toUpperCase()}<br>
+          <strong>Email:</strong> ${email.toLowerCase()}<br>
+          <strong>Age:</strong> ${parseInt(ageV)}
+        </div>`;
+    }
+    return false;
+  }
+</script>
+</body>
+</html>

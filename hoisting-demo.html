@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FoodieExpress – JS Concepts Demo</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .demo-layout {
+      display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start;
+    }
+    @media(max-width:700px){ .demo-layout { grid-template-columns:1fr; } }
+
+    .demo-card { background:var(--white);border-radius:16px;padding:1.8rem;box-shadow:0 4px 16px rgba(0,0,0,.07); }
+    .demo-card h3 { color:var(--red);margin-bottom:1rem;font-size:1.1rem; }
+
+    .console-box {
+      background:#0d1117;color:#58d68d;
+      padding:1.5rem;border-radius:14px;
+      font-family:'Courier New',monospace;font-size:.88rem;line-height:1.7;
+      min-height:320px;max-height:420px;overflow-y:auto;
+      border:1px solid #1e2d3d;
+    }
+    .console-box .line { margin:.1rem 0; }
+    .console-box .head { color:#f0a500;font-weight:700; }
+    .console-box .ok   { color:#58d68d; }
+    .console-box .err  { color:#e74c3c; }
+    .console-box .info { color:#5dade2; }
+
+    .concept-list { list-style:none;margin-top:1rem; }
+    .concept-list li {
+      padding:.6rem 0;border-bottom:1px solid #f0f0f0;
+      font-size:.9rem;display:flex;gap:.5rem;
+    }
+    .concept-list li:last-child { border-bottom:none; }
+    .tag {
+      display:inline-block;padding:.15rem .55rem;border-radius:4px;
+      font-size:.73rem;font-weight:700;white-space:nowrap;
+    }
+    .tag.hoisting { background:#fde8d8;color:#e67e22; }
+    .tag.scope    { background:#d5f5e3;color:#27ae60; }
+    .tag.var      { background:#d6eaf8;color:#2980b9; }
+    .tag.let      { background:#e8daef;color:#7d3c98; }
+  </style>
+</head>
+<body>
+
+<div id="navbar-placeholder"></div>
+
+<div class="container section">
+  <span class="section-label">⚙️ JS Internals</span>
+  <h2 style="text-align:center;margin-bottom:.4rem;">How Our System Works</h2>
+  <p style="text-align:center;margin-bottom:2.5rem;">A live demo of JavaScript hoisting, scope, and variable behaviour.</p>
+
+  <div class="demo-layout">
+
+    <!-- Left: concepts -->
+    <div>
+      <div class="demo-card fade-up" style="margin-bottom:1.5rem;">
+        <h3>📚 Concepts Covered</h3>
+        <ul class="concept-list">
+          <li><span class="tag hoisting">Hoisting</span> Function declarations are hoisted — callable before their definition.</li>
+          <li><span class="tag hoisting">Hoisting</span> Function expressions (var) are <em>not</em> callable before assignment.</li>
+          <li><span class="tag var">var</span> Initialised as <code>undefined</code> before the line executes.</li>
+          <li><span class="tag let">let / const</span> Exist in a Temporal Dead Zone — access before declaration throws.</li>
+          <li><span class="tag scope">Scope</span> <code>var</code> is function-scoped; leaks out of <code>if</code> blocks.</li>
+          <li><span class="tag scope">Scope</span> <code>let</code> is block-scoped; inaccessible outside <code>{}</code>.</li>
+        </ul>
+      </div>
+
+      <div class="demo-card fade-up delay-1">
+        <h3>▶ Run the Demo</h3>
+        <p style="font-size:.9rem;margin-bottom:1.2rem;">
+          Click the button to execute the JS examples and see output in the console panel.
+        </p>
+        <button class="btn-primary-red" onclick="runDemo()">Run System Demo 🚀</button>
+        <button class="btn-outline-red" style="margin-top:.75rem;display:block;" onclick="clearConsole()">Clear Console</button>
+      </div>
+    </div>
+
+    <!-- Right: console output -->
+    <div class="demo-card fade-up delay-2">
+      <h3>🖥️ Console Output</h3>
+      <div class="console-box" id="consoleBox">
+        <div class="line info">&gt; Click "Run System Demo" to begin...</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 FoodieExpress &nbsp;|&nbsp; FSDL Practical 6 – Hoisting & Scope</p>
+</footer>
+
+<script src="js/shared-nav.js"></script>
+<script>
+  let output = '';
+
+  function log(cls, text) {
+    output += `<div class="line ${cls}">${text}</div>`;
+  }
+
+  function runDemo() {
+    output = '';
+
+    // 1. Function hoisting
+    log('head', '🔹 1. Function Hoisting');
+    log('ok', '&gt; sayHello() called before declaration:');
+    log('ok', `  ✔ "${sayHello()}"`);
+    function sayHello() { return "Function works before declaration!"; }
+
+    output += '<div class="line">&nbsp;</div>';
+
+    // 2. Function expression (NOT hoisted)
+    log('head', '🔹 2. Function Expression (var)');
+    try {
+      sayHi();
+    } catch(e) {
+      log('err', '&gt; sayHi() before var assignment:');
+      log('err', '  ✖ TypeError: sayHi is not a function');
+    }
+    var sayHi = function() { return "I am a function expression"; };
+    log('ok', `&gt; After assignment: "${sayHi()}"`);
+
+    output += '<div class="line">&nbsp;</div>';
+
+    // 3. var behaviour
+    log('head', '🔹 3. var – Hoisted but Undefined');
+    log('info', `&gt; Before var a = 10 → value is: ${a}`);
+    var a = 10;
+    log('ok', `&gt; After  var a = 10 → value is: ${a}`);
+
+    output += '<div class="line">&nbsp;</div>';
+
+    // 4. let TDZ
+    log('head', '🔹 4. let – Temporal Dead Zone');
+    try {
+      log('info', bVal);
+    } catch(e) {
+      log('err', '&gt; Access let b before declaration:');
+      log('err', '  ✖ ReferenceError: Cannot access before initialization');
+    }
+    let bVal = 20;
+    log('ok', `&gt; After declaration → b = ${bVal}`);
+
+    output += '<div class="line">&nbsp;</div>';
+
+    // 5. var scope
+    log('head', '🔹 5. var – Function Scoped (leaks from if block)');
+    function testVar() { if(true){ var x = 5; } return x; }
+    log('ok', `&gt; var x inside if{} is accessible outside: ${testVar()}`);
+
+    // 6. let scope
+    log('head', '🔹 6. let – Block Scoped');
+    try {
+      (function(){
+        if(true){ let y = 10; }
+        return y; // throws
+      })();
+    } catch(e) {
+      log('err', '&gt; let y inside if{} — access outside:');
+      log('err', '  ✖ ReferenceError: y is not defined');
+    }
+
+    output += '<div class="line">&nbsp;</div>';
+    log('ok', '✅ Demo complete.');
+
+    document.getElementById('consoleBox').innerHTML = output;
+    document.getElementById('consoleBox').scrollTop = 0;
+  }
+
+  function clearConsole() {
+    output = '';
+    document.getElementById('consoleBox').innerHTML =
+      '<div class="line info">&gt; Console cleared. Click Run again...</div>';
+  }
+</script>
+</body>
+</html>

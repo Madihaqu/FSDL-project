@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FoodieExpress – Interactive Menu</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .filter-bar {
+      display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;margin-bottom:2.5rem;
+    }
+    .filter-btn {
+      padding:.55rem 1.5rem;border:2px solid #e0e0e0;background:var(--white);
+      border-radius:30px;font-weight:600;font-size:.92rem;cursor:pointer;
+      transition:all .22s;font-family:'DM Sans',sans-serif;
+    }
+    .filter-btn:hover        { border-color:var(--red);color:var(--red); }
+    .filter-btn.active       { background:var(--red);border-color:var(--red);color:#fff; }
+    .filter-btn.veg.active   { background:#2ecc71;border-color:#2ecc71;color:#fff; }
+
+    .menu-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+      gap:1.5rem;
+    }
+    .menu-item { transition:all .3s ease; }
+    .menu-item.hidden { display:none; }
+
+    .item-card { text-align:center;padding:2rem 1.5rem; }
+    .item-card .icon { font-size:3rem;display:block;margin-bottom:.8rem; }
+    .item-card h3 { margin-bottom:.3rem; }
+    .item-card p  { font-size:.88rem;margin-bottom:.6rem; }
+    .price { font-weight:700;font-size:1.1rem;color:var(--red);display:block;margin:.4rem 0 1rem; }
+
+    .count-bar {
+      text-align:center;margin-bottom:1rem;
+      font-size:.9rem;color:var(--mid);font-weight:500;
+    }
+  </style>
+</head>
+<body>
+
+<div id="navbar-placeholder"></div>
+
+<div class="container section">
+  <span class="section-label">🔍 Interactive Menu</span>
+  <h2 style="text-align:center;margin-bottom:.5rem;">Browse by Category</h2>
+  <p style="text-align:center;margin-bottom:2rem;">Filter dishes by your dietary preference.</p>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterMenu('all', this)">All Items</button>
+    <button class="filter-btn veg"    onclick="filterMenu('veg', this)">🟢 Veg Only</button>
+    <button class="filter-btn"       onclick="filterMenu('non-veg', this)">🔴 Non-Veg</button>
+  </div>
+
+  <p class="count-bar" id="countBar">Showing all 6 items</p>
+
+  <div class="menu-grid" id="menuGrid">
+
+    <div class="menu-item" data-category="veg">
+      <div class="card item-card">
+        <span class="icon">🍕</span>
+        <h3>Paneer Pizza</h3>
+        <p>Wood-fired crust loaded with fresh paneer, bell peppers.</p>
+        <span class="price">$12.99</span>
+        <span class="badge-veg">🟢 Veg</span>
+      </div>
+    </div>
+
+    <div class="menu-item" data-category="non-veg">
+      <div class="card item-card">
+        <span class="icon">🍔</span>
+        <h3>Chicken Burger</h3>
+        <p>Crispy fried chicken with smoky mayo on a brioche bun.</p>
+        <span class="price">$8.50</span>
+        <span class="badge-nonveg">🔴 Non-Veg</span>
+      </div>
+    </div>
+
+    <div class="menu-item" data-category="veg">
+      <div class="card item-card">
+        <span class="icon">🍛</span>
+        <h3>Veg Biryani</h3>
+        <p>Slow-cooked basmati with seasonal vegetables & saffron.</p>
+        <span class="price">$10.00</span>
+        <span class="badge-veg">🟢 Veg</span>
+      </div>
+    </div>
+
+    <div class="menu-item" data-category="non-veg">
+      <div class="card item-card">
+        <span class="icon">🍗</span>
+        <h3>Chicken Biryani</h3>
+        <p>Tender chicken pieces slow-cooked in aromatic spices.</p>
+        <span class="price">$13.50</span>
+        <span class="badge-nonveg">🔴 Non-Veg</span>
+      </div>
+    </div>
+
+    <div class="menu-item" data-category="veg">
+      <div class="card item-card">
+        <span class="icon">🍝</span>
+        <h3>Creamy Pasta</h3>
+        <p>Penne in white sauce with mushrooms and fresh herbs.</p>
+        <span class="price">$9.75</span>
+        <span class="badge-veg">🟢 Veg</span>
+      </div>
+    </div>
+
+    <div class="menu-item" data-category="non-veg">
+      <div class="card item-card">
+        <span class="icon">🌮</span>
+        <h3>Mutton Wrap</h3>
+        <p>Spiced minced mutton, pickled onions, mint chutney.</p>
+        <span class="price">$11.00</span>
+        <span class="badge-nonveg">🔴 Non-Veg</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 FoodieExpress &nbsp;|&nbsp; FSDL Practical 7 – Interactive Menu</p>
+</footer>
+
+<script src="js/shared-nav.js"></script>
+<script>
+  function filterMenu(category, btn) {
+    // Update active button
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const items = document.querySelectorAll('.menu-item');
+    let visible = 0;
+
+    items.forEach(item => {
+      const match = category === 'all' || item.dataset.category === category;
+      item.classList.toggle('hidden', !match);
+      if (match) visible++;
+    });
+
+    const label = category === 'all' ? 'all' : (category === 'veg' ? 'Veg' : 'Non-Veg');
+    document.getElementById('countBar').textContent =
+      `Showing ${visible} ${label !== 'all' ? label : ''} item${visible !== 1 ? 's' : ''}`;
+  }
+</script>
+</body>
+</html>

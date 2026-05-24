@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FoodieExpress – Our Menu</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .menu-controls {
+      display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;
+      background:var(--white);padding:1.2rem 1.5rem;
+      border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);
+      margin-bottom:2.5rem;
+    }
+    .ctrl-btn {
+      padding:.5rem 1.2rem;border:2px solid #e0e0e0;background:var(--white);
+      border-radius:8px;font-family:'DM Sans',sans-serif;font-weight:600;
+      font-size:.9rem;cursor:pointer;transition:all .2s;
+    }
+    .ctrl-btn:hover { border-color:var(--red);color:var(--red); }
+    .ctrl-btn.danger  { border-color:var(--red);background:var(--red);color:#fff; }
+    .ctrl-btn.success { border-color:#2ecc71;background:#2ecc71;color:#fff; }
+    .ctrl-btn.warning { border-color:var(--gold);background:var(--gold);color:#fff; }
+    .ctrl-btn.primary { border-color:#3498db;background:#3498db;color:#fff; }
+
+    .menu-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
+      gap:1.5rem;
+      transition:all .3s;
+    }
+    .menu-card {
+      text-align:center;padding:2rem 1.5rem;
+    }
+    .menu-card .icon { font-size:3rem;display:block;margin-bottom:.8rem; }
+    .menu-card h3    { margin-bottom:.4rem; }
+    .menu-card p     { font-size:.88rem;margin-bottom:.5rem; }
+    .price           { font-weight:700;font-size:1.15rem;color:var(--red);display:block;margin:.4rem 0 1rem; }
+
+    .highlight { background:#fff9e6 !important; outline:2px solid var(--gold); }
+
+    @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.04)} 100%{transform:scale(1)} }
+    .pop { animation:pop .35s ease; }
+  </style>
+</head>
+<body>
+
+<div id="navbar-placeholder"></div>
+
+<div class="container section">
+  <span class="section-label">🍽️ Full Menu</span>
+  <h2 id="pageTitle" style="margin-bottom:1.5rem;">Our Menu</h2>
+
+  <!-- Controls -->
+  <div class="menu-controls">
+    <span style="font-weight:600;font-size:.9rem;color:var(--mid);">DOM Actions:</span>
+    <button class="ctrl-btn danger"  id="hideMenu">Hide Menu</button>
+    <button class="ctrl-btn success" id="showMenu">Show Menu</button>
+    <button class="ctrl-btn primary" id="changeTitle">Change Title</button>
+    <button class="ctrl-btn warning" id="styleMenu">Highlight</button>
+    <button class="ctrl-btn"        id="resetStyle">Reset</button>
+  </div>
+
+  <!-- Menu Grid -->
+  <div id="menuSection" class="menu-grid">
+
+    <div class="card menu-card fade-up">
+      <span class="icon">🍕</span>
+      <h3>Paneer Pizza</h3>
+      <p>Wood-fired crust with fresh paneer & herbs.</p>
+      <span class="price">$12.99</span>
+      <span class="badge-veg">🟢 Veg</span><br><br>
+      <button class="btn-primary-red" style="padding:.5rem 1.2rem;font-size:.88rem;" onclick="addToCart('Paneer Pizza','$12.99')">Add to Cart</button>
+    </div>
+
+    <div class="card menu-card fade-up delay-1">
+      <span class="icon">🍔</span>
+      <h3>Chicken Burger</h3>
+      <p>Crispy chicken, smoky mayo, brioche bun.</p>
+      <span class="price">$8.50</span>
+      <span class="badge-nonveg">🔴 Non-Veg</span><br><br>
+      <button class="btn-primary-red" style="padding:.5rem 1.2rem;font-size:.88rem;" onclick="addToCart('Chicken Burger','$8.50')">Add to Cart</button>
+    </div>
+
+    <div class="card menu-card fade-up delay-2">
+      <span class="icon">🍛</span>
+      <h3>Veg Biryani</h3>
+      <p>Aromatic slow-cooked rice with mixed vegetables.</p>
+      <span class="price">$10.00</span>
+      <span class="badge-veg">🟢 Veg</span><br><br>
+      <button class="btn-primary-red" style="padding:.5rem 1.2rem;font-size:.88rem;" onclick="addToCart('Veg Biryani','$10.00')">Add to Cart</button>
+    </div>
+
+    <div class="card menu-card fade-up delay-1">
+      <span class="icon">🍝</span>
+      <h3>Creamy Pasta</h3>
+      <p>Penne in white sauce with mushrooms & herbs.</p>
+      <span class="price">$9.75</span>
+      <span class="badge-veg">🟢 Veg</span><br><br>
+      <button class="btn-primary-red" style="padding:.5rem 1.2rem;font-size:.88rem;" onclick="addToCart('Creamy Pasta','$9.75')">Add to Cart</button>
+    </div>
+
+    <div class="card menu-card fade-up delay-2">
+      <span class="icon">🍮</span>
+      <h3>Dessert Platter</h3>
+      <p>Gulab jamun, brownie, and fruit custard.</p>
+      <span class="price">$7.00</span>
+      <span class="badge-veg">🟢 Veg</span><br><br>
+      <button class="btn-primary-red" style="padding:.5rem 1.2rem;font-size:.88rem;" onclick="addToCart('Dessert Platter','$7.00')">Add to Cart</button>
+    </div>
+
+    <div class="card menu-card fade-up delay-3">
+      <span class="icon">🥤</span>
+      <h3>Beverages</h3>
+      <p>Mango lassi, cold coffee, or fresh lime soda.</p>
+      <span class="price">$3.50</span>
+      <span class="badge-veg">🟢 Veg</span><br><br>
+      <button class="btn-primary-red" style="padding:.5rem 1.2rem;font-size:.88rem;" onclick="addToCart('Beverages','$3.50')">Add to Cart</button>
+    </div>
+
+  </div>
+
+  <!-- Cart Notification -->
+  <div id="cartNotif" style="display:none;margin-top:2rem;" class="alert-success-custom"></div>
+</div>
+
+<footer>
+  <p>© 2026 FoodieExpress &nbsp;|&nbsp; FSDL Practical 2 – DOM Manipulation</p>
+</footer>
+
+<script src="js/shared-nav.js"></script>
+<script>
+  // DOM references
+  const menu       = document.getElementById('menuSection');
+  const titleEl    = document.getElementById('pageTitle');
+
+  document.getElementById('hideMenu').addEventListener('click', () => {
+    menu.style.display = 'none';
+  });
+
+  document.getElementById('showMenu').addEventListener('click', () => {
+    menu.style.display = 'grid';
+  });
+
+  document.getElementById('changeTitle').addEventListener('click', () => {
+    titleEl.textContent = "Today's Special Menu 🍕";
+    titleEl.classList.add('pop');
+    setTimeout(() => titleEl.classList.remove('pop'), 400);
+  });
+
+  document.getElementById('styleMenu').addEventListener('click', () => {
+    menu.querySelectorAll('.card').forEach(c => c.classList.add('highlight'));
+  });
+
+  document.getElementById('resetStyle').addEventListener('click', () => {
+    titleEl.textContent = 'Our Menu';
+    menu.querySelectorAll('.card').forEach(c => c.classList.remove('highlight'));
+    menu.style.display = 'grid';
+  });
+
+  function addToCart(name, price) {
+    const notif = document.getElementById('cartNotif');
+    notif.style.display = 'block';
+    notif.innerHTML = `✅ <strong>${name}</strong> (${price}) added to cart!`;
+    setTimeout(() => notif.style.display = 'none', 3000);
+  }
+</script>
+</body>
+</html>
